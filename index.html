@@ -1,0 +1,119 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Webcam - Golf des Volcans</title>
+
+<script type="text/javascript">
+//var url = 'http://www.golfdesvolcans.fr/cam/parcours_n1_golf_des_volcans.jpg';
+var url = "https://www.golfdesvolcans.fr/wp-content/uploads/cam/parcours_n1_golf_des_volcans.jpg"
+
+function formatTimePart(hoursOrMinutesOrSeconds) {
+  return (hoursOrMinutesOrSeconds < 10) ? '0' + hoursOrMinutesOrSeconds.toString() : hoursOrMinutesOrSeconds.toString();
+}
+
+function formatTime(hours, minutes, seconds) {
+  return formatTimePart(hours) +
+      ':' +
+      formatTimePart(minutes) +
+      ':' +
+      formatTimePart(seconds);
+}
+
+function displayTitle() {
+  const delayMs    = delayMsNextImageUpdate();
+  const targetDate = new Date(new Date().getTime() + delayMs);
+
+  document.getElementById('title').innerHTML =
+    'Prochaine mise à jour : ' +
+    formatTime(
+      targetDate.getHours(),
+      targetDate.getMinutes(),
+      targetDate.getSeconds()
+    );
+}
+
+function scheduleNewUpdate() {
+  displayTitle();
+  setTimeout(refreshImg, delayMsNextImageUpdate());
+}
+
+function delayMsNextImageUpdate() {
+  const date = new Date();
+
+  const hours   = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = date.getSeconds();
+
+  // Calculating delay: seconds and minutes to add to the current time to build the target date.
+  const minutesToTarget = (5 - (minutes % 5)) % 5;
+  const secondsToTarget = ((minutesToTarget == 0) && (15 - seconds < 0)) ? (5 * 60 + 15 - seconds) : (15 - seconds);
+
+  // Adding 5 minutes to the current date.
+  const targetDate = new Date(date.getTime() + (minutesToTarget * 60 + secondsToTarget) * 1000);
+  const targetMinutes = targetDate.getMinutes();
+  const targetSeconds = targetDate.getSeconds();
+
+  const delayMs = targetDate.getTime() - date.getTime();
+
+  console.log('Delay calculated ' + delayMs + ' s');
+
+  return delayMs;
+}
+
+function refreshImg() {
+  const ndate = new Date();
+  const nocache = ndate.getTime();
+
+  document.getElementById('image').src = url + '?v=' + nocache;
+
+  const delayMs = delayMsNextImageUpdate();
+
+  // Be sure to schedule for the next 5 minutes and not now!
+  if (delayMs > 1000) {
+    console.log('Schedule now!');
+    scheduleNewUpdate();
+  } else {
+    console.log('Schedule in 1 second...');
+    setTimeout(scheduleNewUpdate, 1000);
+  }
+}
+
+window.addEventListener('orientationchange', displayTitle);
+
+window.onload = function () {
+  refreshImg();
+}
+
+</script>
+
+<style>
+.container {
+  position: relative;
+  text-align: center;
+}
+
+.container img {
+  z-index=1;
+}
+
+.container p {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  bottom: 8px;
+  color: #ffffff;
+  font-size: 1.5em;
+}
+
+</style>
+
+</head>
+<body>
+<div class="container">
+  <img id="image" src="#" alt="webcam" />
+  <p style="" id="title"></p>
+</div>
+</body>
+</html>
